@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123f56">
+  <meta name="description" content="Explore walking access and tap capacity in a synthetic emergency water network.">
+  <title>WaterReach — Emergency water planning</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23123f56' d='M20 2C16 10 6 20 6 27a14 14 0 0 0 28 0C34 20 24 10 20 2Z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to planning workspace</a>
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="WaterReach home"><svg width="34" height="40" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2C16 10 6 22 6 29a14 14 0 0 0 28 0C34 22 24 10 20 2Z" fill="currentColor"/><path d="M13 28h14M13 33h10" stroke="white" stroke-width="2"/></svg><span>WaterReach<small>Emergency water planning</small></span></a>
+    <nav aria-label="Plan actions">
+      <button id="share">Share link</button><button id="export">Export plan</button><button id="import">Import plan</button><button id="print">Print summary</button><button id="about-open" class="quiet">About the model</button>
+    </nav>
+  </header>
+  <main id="workspace">
+    <section class="intro" aria-labelledby="title">
+      <div><p class="context">Urban resilience / Water access</p><h1 id="title">Bring water within reach.</h1><p>Plan the next water point. Check the walk home. Size the taps.</p></div>
+      <div class="sample-label"><span aria-hidden="true">◇</span><div><strong>Synthetic sample district – not a real place</strong><span>40 × 28 cells · 50 m per cell · Two river crossings</span></div></div>
+    </section>
+    <div id="notice" class="notice" role="status" aria-live="polite">Ready. Select a point, or choose a cell to add one.</div>
+    <div class="workspace-grid">
+      <section class="map-panel" aria-labelledby="map-title">
+        <div class="section-heading"><div><h2 id="map-title">District access map</h2><p id="map-meta"></p></div><div class="small-actions"><button id="undo" disabled>Undo</button><button id="reset">Reset sample</button></div></div>
+        <fieldset class="tools"><legend>Map tool</legend><label><input type="radio" name="tool" value="point" checked> Add / select point</label><label><input type="radio" name="tool" value="block"> Block / unblock cell</label></fieldset>
+        <div class="map-wrap"><canvas id="map" width="960" height="672" tabindex="0" role="img" aria-label="Synthetic water access map" aria-describedby="map-help map-summary cursor-info"></canvas><span class="north" aria-hidden="true">N ↑</span></div>
+        <p id="map-summary" class="sr-only" aria-live="polite"></p>
+        <div class="map-legend" id="legend"></div>
+        <fieldset class="layers"><legend>Map layers</legend><label><input id="layer-heat" type="checkbox" checked> Round-trip time</label><label><input id="layer-pop" type="checkbox"> Population</label><label><input id="layer-elevation" type="checkbox"> Elevation</label><label><input id="layer-catchments" type="checkbox" checked> Catchment boundaries</label></fieldset>
+        <div class="map-info"><p id="cursor-info" aria-live="polite"></p><p id="map-help">Click a cell to add a point; click a marker to edit it. Keyboard: focus the map, use arrow keys to move, and Enter or Space to toggle a point or closure.</p></div>
+        <section id="point-editor" class="point-editor" aria-labelledby="point-title" hidden><h3 id="point-title">Selected point</h3><div class="tap-controls"><button id="tap-minus" aria-label="Remove one tap">−</button><output id="tap-value"></output><button id="tap-plus" aria-label="Add one tap">+</button><button id="remove-point" class="danger">Remove point</button></div><p id="point-detail"></p></section>
+        <section class="planner" aria-labelledby="planner-title"><div><h3 id="planner-title">Where should the next point go?</h3><p>Compare reachable walking time across the district.</p></div><div class="planner-actions"><button id="suggest-one" class="primary">Suggest next point</button><label for="suggest-count">Points <select id="suggest-count"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><button id="suggest-many">Suggest N points</button></div><div id="planning-status" role="status" hidden><progress id="progress" max="1" value="0"></progress><span id="progress-text">Checking candidate cells…</span><button id="cancel-planning">Cancel</button></div><div id="proposal" hidden><h3>Suggested plan · not yet applied</h3><p id="proposal-text"></p><button id="accept" class="primary">Accept suggested plan</button><button id="discard">Discard suggestion</button></div></section>
+      </section>
+      <aside class="results-panel" aria-label="Plan settings and results">
+        <section aria-labelledby="kpi-title"><div class="section-heading"><h2 id="kpi-title">Access at a glance</h2><span id="scenario-label">Current plan</span></div><p class="muted" id="kpi-context"></p><div id="kpis" class="kpis"></div><p class="result-note">Walking KPIs exclude queueing. Mean, P90 and worst cell cover reachable residents only; coverage includes everyone.</p></section>
+        <section class="meaning" aria-labelledby="meaning-title"><h3 id="meaning-title">What this means</h3><p id="meaning"></p></section>
+        <section class="parameters" aria-labelledby="parameters-title"><div class="section-heading"><h2 id="parameters-title">Planning assumptions</h2><span>Adjust & compare</span></div><div id="parameters"></div><label class="slow-toggle"><input id="slow" type="checkbox"> Show slow walker comparison (60% speed)</label><p class="field-note">The comparison changes walking speed only, not demand or queue assignment.</p></section>
+        <section class="point-table-section" aria-labelledby="points-title"><div class="section-heading"><h2 id="points-title">Water point capacity</h2><span id="service-label"></span></div><div class="table-scroll" tabindex="0" role="region" aria-label="Water point capacity table; scroll horizontally for more columns"><table><caption>Current plan · select a point to adjust taps</caption><thead><tr><th scope="col">Point</th><th scope="col">People</th><th scope="col">Trips/h</th><th scope="col">Taps</th><th scope="col">Use</th><th scope="col">Mean wait</th><th scope="col">Taps needed</th></tr></thead><tbody id="point-rows"></tbody></table></div><p class="field-note">△ Unstable – queue grows without bound. Tap recommendation meets the mean-wait target; it does not account for a morning peak.</p></section>
+      </aside>
+    </div>
+    <footer><p>Planning aid, not an operational directive. Synthetic terrain; not validated against a real event.</p><p>Runs locally in your browser. No data is sent anywhere. <span id="save-status">Changes are saved on this device.</span></p></footer>
+  </main>
+  <dialog id="about" aria-labelledby="about-title"><div class="dialog-heading"><h2 id="about-title">About the model</h2><button id="about-close">Close</button></div>
+    <p><strong>Synthetic sample district – not a real place.</strong> Compare water-point layouts and tap capacity after piped water fails.</p>
+    <h3>Walking & assignment</h3><p>Eight-neighbour grid paths use Dijkstra’s algorithm. Diagonal steps cannot cut blocked corners. Walking speed follows the Tobler hiking function: <code>v = 6 × exp(−3.5 × |slope + 0.05|)</code> km/h, where slope is rise/run. Outbound and return paths are solved separately, retaining the same water point. The return reverses the slope and multiplies speed by the load factor. The lowest round-trip time determines assignment. Ties use the earlier point.</p>
+    <h3>Demand & queues</h3><p><code>Trips/household/day = ceil(litres/person/day × household size ÷ carry litres)</code>. Households are population ÷ household size, so aggregate counts may be fractional. One person collects each trip; every trip is assumed to fill the full carry capacity.</p><p><code>λ = assigned households × trips/household/day ÷ open hours</code>. <code>Service seconds = 60 × carry litres ÷ flow (L/min) + handling seconds</code>; <code>μ = 3,600 ÷ service seconds</code> trips/h/tap.</p><p>For <code>a = λ/μ</code> and <code>ρ = λ/(cμ) &lt; 1</code>, the M/M/c (Erlang C) model gives <code>P(wait) = [aᶜ/(c! × (1−ρ))] ÷ [Σ(k=0…c−1) aᵏ/k! + aᶜ/(c! × (1−ρ))]</code>. <code>Wq = P(wait)/(cμ−λ) × 60</code> minutes. At <code>ρ ≥ 1</code>, the queue is unstable. Tap sizing finds the smallest integer meeting the wait target.</p>
+    <h3>Placement & metrics</h3><p>Greedy placement evaluates every other walkable cell, minimises population-weighted mean round-trip time and breaks ties by population within target. If areas are cut off, reconnecting the most residents takes priority. Multiple points repeat the process. New taps are sized for the final catchments; existing taps are preserved. Queue waits do not influence site selection.</p><p>Coverage uses the entire population. Mean, weighted P90 and worst populated cell exclude unreachable cells. Cut-off population is always reported separately. Daily person-hours sum household trips × (walking + waiting minutes) ÷ 60, assuming one collector per trip; filling time is excluded. Daily time is a reachable-population subtotal when anyone is cut off, and unbounded if any assigned queue is unstable.</p>
+    <h3>Defaults</h3><div id="defaults-table"></div><p>3 L is a drinking-water minimum commonly used in Japanese preparedness guidance. It is not a complete daily domestic-water allowance. Replace it with the local plan’s figure.</p>
+    <h3>Limits</h3><ul><li>Synthetic terrain and population; no real district or infrastructure data.</li><li>Straight grid movement, no building entrances or street network. River cells are impassable except at two bridges.</li><li>Everyone chooses the nearest point by round-trip time, regardless of queues.</li><li>Steady-state queue with random arrivals and exponential service; no morning peak or time-varying demand.</li><li>No elderly/disabled-specific speeds yet. The 0.6× comparison is illustrative, not a validated mobility model.</li><li>No source depletion, water quality, storage, road capacity or supply logistics.</li><li>Not validated against a real event. No real users, pilots or measured impact are claimed.</li></ul><p>Formula references and reproducible checks are included in README.md and docs/worked-example.md.</p>
+  </dialog>
+  <dialog id="share-dialog" aria-labelledby="share-title"><div class="dialog-heading"><h2 id="share-title">Share this plan</h2><button id="share-close">Close</button></div><p>This link includes points, closures and assumptions. Copy it to open the same plan on another device with access to this app.</p><label for="share-url">Plan URL</label><textarea id="share-url" readonly rows="5"></textarea><button id="copy-url" class="primary">Copy link</button><p id="copy-status" role="status"></p></dialog>
+  <input type="file" id="import-file" accept="application/json,.json" hidden>
+  <noscript><p class="notice">JavaScript is required to calculate walking paths and queues. Enable JavaScript and reload this page.</p></noscript>
+</body>
+</html>
